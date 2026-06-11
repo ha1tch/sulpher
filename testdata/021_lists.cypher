@@ -1,0 +1,8 @@
+RETURN [1, 2, 3]
+RETURN ['a', 'b', 'c']
+RETURN []
+RETURN [1, 'two', true, null]
+RETURN [1, 2, 3][0]
+RETURN [1, 2, 3][1..2]
+RETURN [1, 2, 3][..2]
+RETURN [1, 2, 3][1..]

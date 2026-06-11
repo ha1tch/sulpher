@@ -1,0 +1,8 @@
+MATCH (n) RETURN n.name ORDER BY n.name
+MATCH (n) RETURN n.name ORDER BY n.name ASC
+MATCH (n) RETURN n.name ORDER BY n.name DESC
+MATCH (n) RETURN n.name ORDER BY n.age DESC, n.name ASC
+MATCH (n) RETURN n SKIP 10
+MATCH (n) RETURN n LIMIT 5
+MATCH (n) RETURN n SKIP 10 LIMIT 5
+MATCH (n) RETURN n.name ORDER BY n.name SKIP 0 LIMIT 10

@@ -1,0 +1,6 @@
+MATCH (n) WHERE n.name STARTS WITH 'Al' RETURN n
+MATCH (n) WHERE n.name ENDS WITH 'ice' RETURN n
+MATCH (n) WHERE n.name CONTAINS 'lic' RETURN n
+MATCH (n) WHERE n.name =~ 'Al.*' RETURN n
+MATCH (n) WHERE NOT n.name STARTS WITH 'Al' RETURN n
+MATCH (n) WHERE NOT n.name CONTAINS 'lic' RETURN n

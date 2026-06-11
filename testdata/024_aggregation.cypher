@@ -1,0 +1,10 @@
+MATCH (n) RETURN count(*)
+MATCH (n) RETURN count(n)
+MATCH (n) RETURN count(DISTINCT n.name)
+MATCH (n) RETURN sum(n.score)
+MATCH (n) RETURN avg(n.score)
+MATCH (n) RETURN min(n.score)
+MATCH (n) RETURN max(n.score)
+MATCH (n) RETURN collect(n.name)
+MATCH (n) RETURN collect(DISTINCT n.name)
+MATCH (n) RETURN n.dept, count(*) AS c ORDER BY c DESC

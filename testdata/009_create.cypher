@@ -1,0 +1,5 @@
+CREATE (n:Person)
+CREATE (n:Person {name: 'Alice'})
+CREATE (n:Person {name: 'Alice', age: 30})
+CREATE (a:Person)-[:KNOWS]->(b:Person)
+CREATE (a:Person {name: 'Alice'})-[:KNOWS {since: 2020}]->(b:Person {name: 'Bob'})

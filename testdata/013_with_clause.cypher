@@ -1,0 +1,6 @@
+MATCH (n) WITH n RETURN n
+MATCH (n) WITH n.name AS name RETURN name
+MATCH (n) WITH n ORDER BY n.name RETURN n
+MATCH (n) WITH n LIMIT 10 RETURN n
+MATCH (n) WITH n WHERE n.age > 18 RETURN n
+MATCH (n) WITH DISTINCT n.name AS name RETURN name

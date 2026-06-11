@@ -1,0 +1,10 @@
+RETURN 1 + 2
+RETURN 10 - 3
+RETURN 4 * 5
+RETURN 10 / 2
+RETURN 10 % 3
+RETURN 2 ^ 8
+RETURN 1 + 2 * 3
+RETURN (1 + 2) * 3
+RETURN -5
+RETURN -(n.x + n.y)

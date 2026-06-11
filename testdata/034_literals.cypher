@@ -1,0 +1,9 @@
+RETURN true
+RETURN false
+RETURN null
+RETURN 42
+RETURN 3.14
+RETURN 1.5e10
+RETURN 'hello'
+RETURN "world"
+RETURN 'it\'s fine'
