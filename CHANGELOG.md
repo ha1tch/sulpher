@@ -11,6 +11,25 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.2.4] — 2026-06-13
+
+Patch release. Fixes `CountStar.String()` misleading output reported by the xolu project.
+
+### Fixed
+
+- **`CountStar.String()` returned `"count(*)"` instead of `"*"`** — `CountStar`
+  represents only the star argument inside `count(*)`; the surrounding `FunctionCall`
+  provides the `count(…)` wrapper. The incorrect `String()` caused `FunctionCall.String()`
+  to produce `"count(count(*))"` for any `count(*)` expression, breaking logging,
+  round-trip tests, and diagnostic output. AST structure and execution were unaffected.
+  Fixed by changing `CountStar.String()` to return `"*"`.
+
+### Migration note
+
+Code that string-matches against `CountStar.String()` output expecting `"count(*)"`
+must be updated to expect `"*"`. Matching against `FunctionCall.String()` output
+for a count-star expression now correctly returns `"count(*)"`.
+
 ## [0.2.3] — 2026-06-13
 
 Patch release. Error quality improvements from the xolu integration report.
@@ -191,7 +210,8 @@ Initial release.
 **Docs**
 - `docs/compatibility.md` — feature-by-feature coverage table across openCypher 9, Neo4j Cypher 5, and Neo4j Cypher 25
 
-[Unreleased]: https://github.com/ha1tch/sulpher/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/ha1tch/sulpher/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/ha1tch/sulpher/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/ha1tch/sulpher/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/ha1tch/sulpher/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/ha1tch/sulpher/compare/v0.2.0...v0.2.1

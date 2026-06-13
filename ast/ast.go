@@ -1106,7 +1106,7 @@ type CountStar struct {
 
 func (cs *CountStar) expressionNode()      {}
 func (cs *CountStar) TokenLiteral() string { return cs.Token.Literal }
-func (cs *CountStar) String() string       { return "count(*)" }
+func (cs *CountStar) String() string       { return "*" }
 
 // InExpression represents expr IN listExpr.
 type InExpression struct {
