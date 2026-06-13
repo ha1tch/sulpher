@@ -203,7 +203,12 @@ func (l *Lexer) NextToken() token.Token {
 		tok = l.newToken(token.AMPERSAND, "&")
 
 	case '!':
-		tok = l.newToken(token.BANG, "!")
+		if l.peekChar() == '=' {
+			l.readChar()
+			tok = l.newToken(token.NEQ, "!=")
+		} else {
+			tok = l.newToken(token.BANG, "!")
+		}
 
 	case '|':
 		if l.peekChar() == '|' {

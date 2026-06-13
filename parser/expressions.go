@@ -268,6 +268,8 @@ func (p *Parser) parseNotInfixExpression(left ast.Expression) ast.Expression {
 		return p.parseStringPredicateInfixNot(left, tok, true)
 	case token.CONTAINS:
 		return p.parseStringPredicateInfixNot(left, tok, true)
+	case token.TILDE_EQ:
+		return p.parseStringPredicateInfixNot(left, tok, true)
 	}
 	// Fallback: treat as a standalone NOT prefix on right side.
 	right := p.parseExpression(NOT_PREC)
@@ -404,6 +406,30 @@ func (p *Parser) parseCaseExpression() ast.Expression {
 func (p *Parser) parseExistsSubquery() ast.Expression {
 	tok := p.curToken
 	p.nextToken() // consume EXISTS
+
+	// Detect deprecated exists(n.prop) form — caller wrote exists( rather than exists {.
+	// The property-predicate form was removed in openCypher 9; use IS NOT NULL instead.
+	if p.curTokenIs(token.LPAREN) {
+		p.errorf(tok,
+			"exists() with a property argument is not supported; "+
+			"use IS NOT NULL instead: e.g. `n.prop IS NOT NULL`")
+		// Consume to the matching ) to suppress cascading errors.
+		depth := 1
+		for depth > 0 && !p.curTokenIs(token.EOF) {
+			p.nextToken()
+			if p.curTokenIs(token.LPAREN) {
+				depth++
+			}
+			if p.curTokenIs(token.RPAREN) {
+				depth--
+			}
+		}
+		if !p.curTokenIs(token.EOF) {
+			p.nextToken() // consume the closing )
+		}
+		return &ast.BooleanLiteral{Token: tok, Value: false} // sentinel
+	}
+
 	p.expect(token.LBRACE)
 
 	// EXISTS supports two forms:

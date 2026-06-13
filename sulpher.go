@@ -256,6 +256,20 @@ func Walk(v Visitor, node ast.Node) {
 		}
 	case *ast.ExistsSubquery:
 		Walk(v, n.Query)
+
+	case *ast.StringPredicate:
+		Walk(v, n.Left)
+		Walk(v, n.Right)
+
+	case *ast.InExpression:
+		Walk(v, n.Left)
+		Walk(v, n.Right)
+
+	case *ast.IsNullExpression:
+		Walk(v, n.Expr)
+
+	case *ast.ShortestPathExpression:
+		Walk(v, n.Pattern)
 	}
 }
 

@@ -514,6 +514,7 @@ func (p *Pattern) String() string {
 // e.g.  p = (a)-[:KNOWS]->(b)
 type PatternPart struct {
 	Variable *Identifier // may be nil
+	All      bool        // true when produced by allShortestPaths(…)
 	Elements []PatternElement
 }
 
@@ -529,8 +530,14 @@ func (p *PatternPart) String() string {
 		sb.WriteString(p.Variable.String())
 		sb.WriteString(" = ")
 	}
+	if p.All {
+		sb.WriteString("allShortestPaths(")
+	}
 	for _, e := range p.Elements {
 		sb.WriteString(e.String())
+	}
+	if p.All {
+		sb.WriteString(")")
 	}
 	return sb.String()
 }

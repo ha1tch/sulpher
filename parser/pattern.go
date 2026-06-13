@@ -32,12 +32,13 @@ func (p *Parser) parsePatternPart() *ast.PatternPart {
 	// Handle shortestPath / allShortestPaths as the pattern body.
 	if p.curTokenIs(token.SHORTESTPATH) || p.curTokenIs(token.ALLSHORTESTPATHS) {
 		sp := p.parseShortestPathExpr()
-		// Wrap the inner PatternPart returned by shortestPath in this part's elements
-		// so callers see a uniform PatternPart regardless of whether shortestPath was used.
 		if spExpr, ok := sp.(*ast.ShortestPathExpression); ok {
 			if part.Variable != nil {
 				spExpr.Pattern.Variable = part.Variable
 			}
+			// Propagate the All flag so executors can distinguish
+			// shortestPath from allShortestPaths.
+			spExpr.Pattern.All = spExpr.All
 			return spExpr.Pattern
 		}
 	}
@@ -141,20 +142,38 @@ func (p *Parser) parseRelationshipPattern() *ast.RelationshipPattern {
 			}
 		}
 		// Variable length: [*], [*n], [*n..], [*..m], [*n..m]
+		// [*n]    → RangeMin=n, RangeMax=n  (exactly n hops)
+		// [*n..]  → RangeMin=n, RangeMax=nil (at least n hops)
+		// [*n..m] → RangeMin=n, RangeMax=m
+		// [*..m]  → RangeMin=nil, RangeMax=m
+		// [*]     → RangeMin=nil, RangeMax=nil
 		if p.curTokenIs(token.ASTERISK) {
 			rel.HasRange = true
 			p.nextToken()
 			if p.curTokenIs(token.INT) {
 				il := p.parseIntegerLiteralNode()
 				rel.RangeMin = il
+				// Default: treat as exact hop count until we see ..
+				rel.RangeMax = il
 			}
 			if p.curTokenIs(token.DOTDOT) {
 				p.nextToken()
+				// .. seen: open-ended unless an explicit max follows
+				rel.RangeMax = nil
 				if p.curTokenIs(token.INT) {
 					il := p.parseIntegerLiteralNode()
 					rel.RangeMax = il
 				}
 			}
+		}
+		// Validate hop range now that both bounds are known.
+		if rel.RangeMin != nil && rel.RangeMin.Value < 0 {
+			p.errorf(rel.Token, "relationship hop count cannot be negative")
+		}
+		if rel.RangeMin != nil && rel.RangeMax != nil &&
+			rel.RangeMin.Value > rel.RangeMax.Value {
+			p.errorf(rel.Token, "invalid hop range: min %d > max %d",
+				rel.RangeMin.Value, rel.RangeMax.Value)
 		}
 		if p.curTokenIs(token.LBRACE) {
 			rel.Properties = p.parseMapLiteral()

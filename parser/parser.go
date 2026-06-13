@@ -153,7 +153,7 @@ func New(l *lexer.Lexer) *Parser {
 	p.registerInfix(token.GT, p.parseInfixExpression)
 	p.registerInfix(token.LTE, p.parseInfixExpression)
 	p.registerInfix(token.GTE, p.parseInfixExpression)
-	p.registerInfix(token.TILDE_EQ, p.parseInfixExpression)
+	p.registerInfix(token.TILDE_EQ, p.parseStringPredicateInfix)
 	p.registerInfix(token.CONCAT_OP, p.parseInfixExpression)
 	p.registerInfix(token.AND, p.parseInfixExpression)
 	p.registerInfix(token.OR, p.parseInfixExpression)

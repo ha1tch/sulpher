@@ -213,6 +213,12 @@ func (p *Parser) parseReturnClause() *ast.ReturnClause {
 		clause.Distinct = true
 		p.nextToken()
 	}
+	// Validate before parsing: if the next token is a clause boundary or EOF,
+	// the RETURN has no projection items, which is a syntax error.
+	if p.isClauseStart() || p.curTokenIs(token.EOF) || p.curTokenIs(token.SEMICOLON) {
+		p.errorf(clause.Token, "RETURN clause must have at least one item")
+		return clause
+	}
 	clause.Items = p.parseProjectionItems()
 	clause.OrderBy, clause.Skip, clause.Limit = p.parseOrderSkipLimit()
 	return clause
